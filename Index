@@ -1,0 +1,1697 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#020617" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="referrer" content="no-referrer" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' blob: data:; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob: https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://generativelanguage.googleapis.com https://openrouter.ai https://cdn.jsdelivr.net; worker-src 'self' blob:; object-src 'none'; base-uri 'self';" />
+  <title>Kişisel AI Yazılım Mühendisi</title>
+  <link id="pwa-manifest" rel="manifest" href="" />
+  <link id="pwa-icon" rel="icon" type="image/png" href="" />
+  <link id="apple-icon" rel="apple-touch-icon" href="" />
+  <style>
+    :root {
+      --bg: #020617;
+      --surface: #0f172a;
+      --surface-2: #1e293b;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #10b981;
+      --danger: #ef4444;
+      --warn: #f59e0b;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0;
+      background: var(--bg); color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      min-height: 100dvh; display: flex; flex-direction: column;
+    }
+    .header {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(15, 23, 42, 0.96); backdrop-filter: blur(8px);
+      border-bottom: 1px solid #1e293b;
+      padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .brand { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; background: #64748b; }
+    .dot.busy { background: var(--warn); animation: pulse 1.3s infinite; }
+    .dot.ready { background: var(--accent); }
+    .dot.err { background: var(--danger); }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+    .title { font-size: 15px; font-weight: 700; color: #34d399; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .subtitle { font-size: 11px; color: var(--muted); margin: 2px 0 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .actions { display: flex; gap: 6px; flex-shrink: 0; }
+    button, input, select, textarea { font-family: inherit; }
+    .btn {
+      background: var(--surface-2); color: var(--text);
+      border: 1px solid var(--border); border-radius: 10px;
+      padding: 8px 10px; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: var(--accent); color: #022c22; border-color: var(--accent); }
+    .btn-danger { background: #7f1d1d; color: #fecaca; border-color: #991b1b; }
+    .btn-install { background: #0369a1; color: #e0f2fe; border-color: #0284c7; }
+    .hidden { display: none !important; }
+    .timeline {
+      flex: 1; width: 100%; max-width: 780px; margin: 0 auto;
+      padding: 14px 14px 165px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .card {
+      background: var(--surface); border: 1px solid #1e293b;
+      border-radius: 14px; padding: 12px 14px; font-size: 14px; line-height: 1.5;
+    }
+    .card.user { border-color: #065f46; background: rgba(6, 78, 59, 0.25); }
+    .card.info { border-color: #075985; background: rgba(12, 74, 110, 0.2); }
+    .card.ok { border-color: #059669; background: rgba(6, 78, 59, 0.3); }
+    .card.warn { border-color: #b45309; background: rgba(120, 53, 15, 0.25); }
+    .card.debug { border-color: #7e22ce; background: rgba(88, 28, 135, 0.22); }
+    .card.err { border-color: #b91c1c; background: rgba(127, 29, 29, 0.3); }
+    .card-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin-bottom: 6px; }
+    .badge {
+      display: inline-block; background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 6px; padding: 2px 7px; font-size: 11px; font-family: monospace; margin: 2px 4px 2px 0;
+    }
+    pre {
+      background: #020617; border: 1px solid #1e293b; border-radius: 10px;
+      padding: 10px; font-size: 12px; line-height: 1.45; overflow-x: auto;
+      white-space: pre-wrap; word-break: break-word; margin: 6px 0 0; color: #e2e8f0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    details {
+      background: #020617; border: 1px solid #1e293b; border-radius: 10px; margin-top: 8px;
+    }
+    summary {
+      padding: 9px 12px; cursor: pointer; font-size: 12px; font-family: monospace;
+      color: #34d399; display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    }
+    .footer {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 20;
+      background: rgba(15, 23, 42, 0.97); backdrop-filter: blur(8px);
+      border-top: 1px solid #1e293b; padding: 10px 12px;
+    }
+    .footer-inner { max-width: 780px; margin: 0 auto; }
+    .meta-row { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-bottom: 6px; padding: 0 2px; gap: 8px; }
+    .link-btn { background: none; border: none; color: var(--muted); text-decoration: underline; font-size: 11px; cursor: pointer; padding: 0; }
+    .input-row { display: flex; gap: 8px; align-items: flex-end; }
+    textarea {
+      flex: 1; background: var(--surface-2); color: var(--text);
+      border: 1px solid var(--border); border-radius: 12px;
+      padding: 10px 12px; font-size: 14px; resize: none; outline: none; min-height: 48px;
+    }
+    textarea:focus { border-color: var(--accent); }
+    .modal-bg {
+      position: fixed; inset: 0; z-index: 40; background: rgba(0,0,0,0.8);
+      display: flex; align-items: center; justify-content: center; padding: 14px;
+    }
+    .modal {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      width: 100%; max-width: 480px; max-height: 90dvh; overflow-y: auto; padding: 18px;
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .modal h2 { margin: 0; font-size: 16px; color: #34d399; }
+    .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+    .field input, .field select {
+      width: 100%; background: var(--surface-2); color: var(--text);
+      border: 1px solid var(--border); border-radius: 10px; padding: 9px 11px; font-size: 13px;
+    }
+    .row-end { display: flex; justify-content: flex-end; gap: 8px; }
+    .row-between { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .notice-box {
+      background: rgba(120, 53, 15, 0.28); border: 1px solid #b45309;
+      border-radius: 10px; padding: 9px 11px; font-size: 12px; color: #fde68a; line-height: 1.45;
+    }
+    .info-box {
+      background: rgba(12, 74, 110, 0.25); border: 1px solid #0369a1;
+      border-radius: 10px; padding: 9px 11px; font-size: 12px; color: #bae6fd; line-height: 1.45;
+    }
+    .file-actions { display: flex; gap: 6px; }
+    .check-item {
+      display: flex; align-items: center; gap: 8px; padding: 8px 10px;
+      background: #020617; border: 1px solid #1e293b; border-radius: 10px; font-size: 12px; font-family: monospace;
+    }
+    .check-item input { width: 16px; height: 16px; accent-color: var(--accent); }
+  </style>
+</head>
+<body>
+
+  <header class="header">
+    <div class="brand">
+      <span id="sandboxDot" class="dot" title="Python Çalışma Ortamı"></span>
+      <div style="min-width:0">
+        <h1 class="title">AI Yazılım Mühendisi</h1>
+        <p id="statusSubtitle" class="subtitle">Python ortamı bekliyor • Proje: proje_1</p>
+      </div>
+    </div>
+    <div class="actions">
+      <button id="installPwaBtn" class="btn btn-install hidden" type="button">Kur</button>
+      <button id="filesBtn" class="btn" type="button">Projeler</button>
+      <button id="settingsBtn" class="btn" type="button">Ayarlar</button>
+    </div>
+  </header>
+
+  <main id="timeline" class="timeline">
+    <div class="card">
+      <div class="card-title">Sistem Bilgisi ve Gizlilik</div>
+      <div style="font-size:13px; color:#cbd5e1;">
+        Türkçe komut ver; algoritma tasarlayayım, Python kodu ve <code>unittest</code> testleri yazayım, çalıştırıp hatalarını düzelteyim.
+        <ul style="margin:8px 0 0; padding-left:18px; color:var(--muted); font-size:12px;">
+          <li><b>İnternet Gereksinimi:</b> Yapay zekâ API istekleri ve ilk testte Pyodide (<code>v314.0.8</code>) indirmesi internet gerektirir.</li>
+          <li><b>Veri Aktarımı:</b> Görevde seçtiğiniz dosyalar seçili yapay zekâ sağlayıcısına (Gemini veya OpenRouter) gönderilir.</li>
+          <li><b>Depolama:</b> Proje dosyaları tarayıcının <code>localStorage</code> alanında <b>şifrelenmeden</b> saklanır.</li>
+          <li><b>Çalıştırma Ortamı:</b> Pyodide Web Worker bir güvenlik sınırı değildir; yalnızca ayrı iş parçacığı ve iptal mekanizmasıdır.</li>
+        </ul>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="meta-row">
+        <span id="providerBadge">Sağlayıcı: Gemini</span>
+        <button id="clearBtn" class="link-btn" type="button">Ekranı Temizle</button>
+      </div>
+      <form id="taskForm" class="input-row">
+        <textarea id="promptInput" rows="2" placeholder="Örn: İki tarih arasındaki iş günlerini hesaplayan Python modülü yaz ve test et..."></textarea>
+        <button id="sendBtn" class="btn btn-primary" style="padding:13px 16px;" type="submit">Başlat</button>
+        <button id="stopBtn" class="btn btn-danger hidden" style="padding:13px 14px;" type="button">Durdur</button>
+      </form>
+    </div>
+  </footer>
+
+  <!-- Ayarlar Modalı -->
+  <div id="settingsModal" class="modal-bg hidden">
+    <div class="modal">
+      <h2>Ayarlar ve Güvenlik</h2>
+      <div id="insecureWarn" class="notice-box hidden">
+        Güvenli bağlantı (HTTPS / localhost) yok. API anahtarının kalıcı depolanması engellendi; anahtar yalnızca sekme açıkken RAM'de tutulur. PWA kurulumu için HTTPS gerekir.
+      </div>
+      <div class="info-box">
+        Ücretsiz model kotaları ve erişilebilirlik sağlayıcılar tarafından garanti edilmez; hız sınırına takılırsanız diğer ücretsiz sağlayıcıyı seçebilirsiniz.
+      </div>
+      <div class="field">
+        <label>Aktif Proje Adı</label>
+        <input id="projectInput" type="text" placeholder="proje_1" />
+      </div>
+      <div class="field">
+        <label>Yapay Zekâ Sağlayıcısı</label>
+        <select id="providerSelect">
+          <option value="gemini">Google Gemini API (Ücretsiz Katman Destekli)</option>
+          <option value="openrouter">OpenRouter API (Ücretsiz Model Seçenekli)</option>
+        </select>
+      </div>
+      <div id="geminiFields" style="display:flex; flex-direction:column; gap:10px;">
+        <div class="field">
+          <label>Gemini API Anahtarı (URL'de değil başlıkta gönderilir)</label>
+          <input id="geminiKeyInput" type="password" autocomplete="off" placeholder="AIzaSy..." />
+        </div>
+        <div class="field">
+          <label>Gemini Model Kodu</label>
+          <input id="geminiModelInput" type="text" placeholder="gemini-2.5-flash" />
+        </div>
+      </div>
+      <div id="openrouterFields" class="hidden" style="display:flex; flex-direction:column; gap:10px;">
+        <div class="field">
+          <label>OpenRouter API Anahtarı</label>
+          <input id="openrouterKeyInput" type="password" autocomplete="off" placeholder="sk-or-v1-..." />
+        </div>
+        <div class="field">
+          <label>OpenRouter Model Kodu</label>
+          <input id="openrouterModelInput" type="text" placeholder="openrouter/free" />
+        </div>
+      </div>
+      <div class="field">
+        <label>API Anahtarı Saklama Yöntemi</label>
+        <select id="storageModeSelect">
+          <option value="encrypted">Güçlü Parola ile Şifreli Kaydet (AES-256-GCM)</option>
+          <option value="ram">Yalnızca Bu Sekme Açıkken Tut (RAM • Kaydedilmez)</option>
+        </select>
+      </div>
+      <div id="passphraseField" class="field">
+        <label>Şifreleme Parolası (En az 12 karakter, güçlü parola)</label>
+        <input id="passphraseInput" type="password" minlength="12" autocomplete="off" placeholder="En az 12 karakterli parola" />
+      </div>
+      <div class="field">
+        <label>Maksimum Otonom Hata Düzeltme Denemesi</label>
+        <input id="maxRetriesInput" type="number" min="1" max="8" value="4" />
+      </div>
+      <div class="row-between" style="padding-top:6px; border-top:1px solid #1e293b;">
+        <button id="wipeAllBtn" class="btn btn-danger" type="button">Tüm Verileri Sil</button>
+        <div class="row-end">
+          <button id="closeSettingsBtn" class="btn" type="button">İptal</button>
+          <button id="saveSettingsBtn" class="btn btn-primary" type="button">Kaydet</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Kilit Açma Modalı -->
+  <div id="unlockModal" class="modal-bg hidden">
+    <div class="modal">
+      <h2>Şifreli API Anahtarını Aç</h2>
+      <p style="margin:0; font-size:13px; color:var(--muted);">AES-256-GCM ile şifrelenmiş API anahtarınızı çözmek için en az 12 karakterli parolanızı girin.</p>
+      <div class="field">
+        <label>Güvenlik Parolası</label>
+        <input id="unlockPassInput" type="password" autocomplete="off" placeholder="Parolanız" />
+      </div>
+      <div id="unlockError" class="notice-box hidden">Parola hatalı veya şifreli veri çözülemedi.</div>
+      <div class="row-between">
+        <button id="unlockResetBtn" class="btn btn-danger" type="button">Anahtarı Sıfırla</button>
+        <button id="unlockSubmitBtn" class="btn btn-primary" type="button">Kilidi Aç</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Projeler ve Dosyalar Modalı -->
+  <div id="filesModal" class="modal-bg hidden">
+    <div class="modal" style="max-width:540px;">
+      <div class="row-between">
+        <h2 id="filesModalTitle">Projeler ve Dosyalar</h2>
+        <button id="closeFilesBtn" class="btn" type="button">Kapat</button>
+      </div>
+      <div class="notice-box">
+        Uyarı: Proje dosyaları <code>localStorage</code> içinde <b>şifrelenmeden</b> saklanır. Özel şifre veya gizli anahtarları proje dosyalarına yazmayın.
+      </div>
+      <div class="row-between" style="gap:6px;">
+        <select id="projectSelect" style="flex:1; background:var(--surface-2); color:var(--text); border:1px solid var(--border); border-radius:10px; padding:8px 10px; font-size:13px;"></select>
+        <button id="newProjectBtn" class="btn" type="button">+ Yeni Proje</button>
+      </div>
+      <div id="filesList" style="overflow-y:auto; max-height:46dvh; display:flex; flex-direction:column; gap:8px;"></div>
+      <div class="row-between" style="padding-top:8px; border-top:1px solid #1e293b;">
+        <button id="resetProjectBtn" class="btn btn-danger" type="button">Projeyi Sil</button>
+        <button id="downloadZipBtn" class="btn btn-primary" type="button">ZIP Olarak İndir</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- API'ye Gönderilecek Dosyaları Seçme Modalı -->
+  <div id="contextModal" class="modal-bg hidden">
+    <div class="modal">
+      <h2>API'ye Gönderilecek Dosyaları Seç</h2>
+      <div class="notice-box">
+        İşaretlediğiniz proje dosyaları seçili yapay zekâ sağlayıcısına (Gemini veya OpenRouter) aktarılacaktır. Yalnızca bu görev için gerekli dosyaları işaretleyin.
+      </div>
+      <div id="contextFileList" style="display:flex; flex-direction:column; gap:6px; max-height:42dvh; overflow-y:auto;"></div>
+      <div class="row-end">
+        <button id="contextCancelBtn" class="btn" type="button">İptal</button>
+        <button id="contextConfirmBtn" class="btn btn-primary" type="button">Seçilenlerle Gönder</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dosya Üzerine Yazma Onay Modalı -->
+  <div id="overwriteModal" class="modal-bg hidden">
+    <div class="modal">
+      <h2>Dosya Üzerine Yazma Onayı</h2>
+      <div class="notice-box">
+        Yapay zekâ mevcut proje dosyalarından bazılarının üzerine yazmak istiyor. Onayınız olmadan hiçbir dosya değiştirilmeyecektir.
+      </div>
+      <div id="overwriteFileList" style="display:flex; flex-direction:column; gap:8px; max-height:45dvh; overflow-y:auto;"></div>
+      <div class="row-end">
+        <button id="overwriteCancelBtn" class="btn btn-danger" type="button">Reddet (Üzerine Yazma)</button>
+        <button id="overwriteConfirmBtn" class="btn btn-primary" type="button">Üzerine Yazmayı Onayla</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pyodide Worker (Güvenlik sınırı değildir; ayrı iş parçacığı ve iptal mekanizmasıdır) -->
+  <script id="pyodide-worker" type="javascript/worker">
+    let pyodide = null;
+    let initPromise = null;
+
+    function validateRelPathStrict(rawPath) {
+      if (typeof rawPath !== "string" || rawPath.length === 0 || rawPath.length > 120) {
+        throw new Error("Geçersiz dosya yolu uzunluğu.");
+      }
+      if (/[\x00-\x1f\\:\s]/.test(rawPath) || rawPath.startsWith("/") || rawPath.startsWith("~")) {
+        throw new Error("Güvensiz veya mutlak dosya yolu reddedildi: " + rawPath);
+      }
+      const segments = rawPath.split("/");
+      if (segments.length > 4) {
+        throw new Error("Çok derin klasör yolu reddedildi: " + rawPath);
+      }
+      for (const seg of segments) {
+        if (!seg || seg === "." || seg === ".." || seg.startsWith(".") || seg.endsWith(".")) {
+          throw new Error("'.' , '..' veya gizli dosya yolu reddedildi: " + rawPath);
+        }
+        if (!/^[a-zA-Z0-9_][a-zA-Z0-9._-]{0,63}$/.test(seg)) {
+          throw new Error("Dosya yolunda izin verilmeyen karakter: " + rawPath);
+        }
+      }
+      return rawPath;
+    }
+
+    async function ensurePyodide() {
+      if (pyodide) return pyodide;
+      if (initPromise) return initPromise;
+
+      initPromise = (async () => {
+        self.postMessage({ type: "status", message: "Python (v314.0.8) indiriliyor..." });
+        importScripts("https://cdn.jsdelivr.net/pyodide/v314.0.8/full/pyodide.js");
+        const instance = await loadPyodide({
+          indexURL: "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/"
+        });
+        pyodide = instance;
+        self.postMessage({ type: "ready" });
+        return instance;
+      })();
+
+      try {
+        return await initPromise;
+      } catch (err) {
+        initPromise = null;
+        throw err;
+      }
+    }
+
+    function clearDir(fs, dirPath) {
+      try {
+        const entries = fs.readdir(dirPath);
+        for (const entry of entries) {
+          if (entry === "." || entry === "..") continue;
+          const full = dirPath + "/" + entry;
+          const stat = fs.stat(full);
+          if (fs.isDir(stat.mode)) {
+            clearDir(fs, full);
+            fs.rmdir(full);
+          } else {
+            fs.unlink(full);
+          }
+        }
+      } catch (e) {}
+    }
+
+    function ensureParentDirs(fs, filePath) {
+      const parts = filePath.split("/").filter(Boolean);
+      let current = "";
+      for (let i = 0; i < parts.length - 1; i++) {
+        current += "/" + parts[i];
+        try { fs.mkdir(current); } catch (e) {}
+      }
+    }
+
+    self.onmessage = async (event) => {
+      const { id, type, files } = event.data;
+
+      if (type === "init") {
+        try {
+          await ensurePyodide();
+          self.postMessage({ id, type: "init_ok" });
+        } catch (err) {
+          self.postMessage({ id, type: "init_err", error: err.message || String(err) });
+        }
+        return;
+      }
+
+      if (type === "run_tests") {
+        try {
+          const py = await ensurePyodide();
+          const fs = py.FS;
+          try { fs.mkdir("/workspace"); } catch (e) {}
+          clearDir(fs, "/workspace");
+
+          for (const [rawPath, content] of Object.entries(files || {})) {
+            const validRel = validateRelPathStrict(rawPath);
+            const target = "/workspace/" + validRel;
+            ensureParentDirs(fs, target);
+            fs.writeFile(target, String(content), { encoding: "utf8" });
+          }
+
+          const pythonHarness = [
+            "import os, sys, io, json, glob, unittest, importlib, traceback, contextlib, builtins",
+            "os.chdir('/workspace')",
+            "if '/workspace' not in sys.path: sys.path.insert(0, '/workspace')",
+            "importlib.invalidate_caches()",
+            "ws_prefix = os.path.abspath('/workspace')",
+            "for mod_name, mod_obj in list(sys.modules.items()):",
+            "    mod_file = getattr(mod_obj, '__file__', None)",
+            "    if mod_file and os.path.abspath(mod_file).startswith(ws_prefix):",
+            "        del sys.modules[mod_name]",
+            "def _blocked_input(prompt=''):",
+            "    raise RuntimeError('Otomatik test ortaminda input() kullanilamaz; veriyi fonksiyon parametresi olarak alin.')",
+            "_orig_input = builtins.input",
+            "builtins.input = _blocked_input",
+            "stdout_buf = io.StringIO()",
+            "stderr_buf = io.StringIO()",
+            "exit_code = 0",
+            "total_tests = 0",
+            "failed_tests = 0",
+            "error_tests = 0",
+            "try:",
+            "    with contextlib.redirect_stdout(stdout_buf), contextlib.redirect_stderr(stderr_buf):",
+            "        test_files = sorted(list(dict.fromkeys(glob.glob('test_*.py') + glob.glob('**/test_*.py', recursive=True))))",
+            "        if not test_files:",
+            "            if os.path.exists('main.py'):",
+            "                try:",
+            "                    with open('main.py', encoding='utf-8') as f:",
+            "                        exec(compile(f.read(), 'main.py', 'exec'), {'__name__': '__main__'})",
+            "                except SystemExit as se:",
+            "                    if se.code not in (0, None):",
+            "                        print(f'SystemExit ile cikis yapildi (kod: {se.code})')",
+            "                        exit_code = 1",
+            "                except Exception:",
+            "                    traceback.print_exc()",
+            "                    exit_code = 1",
+            "            else:",
+            "                print('HATA: test_*.py veya main.py dosyasi bulunamadi.')",
+            "                exit_code = 1",
+            "        else:",
+            "            loader = unittest.TestLoader()",
+            "            suite = unittest.TestSuite()",
+            "            for tf in test_files:",
+            "                mod_name = tf[:-3].replace('/', '.')",
+            "                try:",
+            "                    mod = importlib.import_module(mod_name)",
+            "                    suite.addTests(loader.loadTestsFromModule(mod))",
+            "                except ModuleNotFoundError as mnf:",
+            "                    traceback.print_exc()",
+            "                    if 'pytest' in str(mnf):",
+            "                        print('IPUCU: Bu ortamda pytest yok; testleri standart unittest modulu ile yazin.')",
+            "                    exit_code = 1",
+            "                    error_tests += 1",
+            "                except SystemExit as se:",
+            "                    if se.code not in (0, None):",
+            "                        print(f'Modül yuklenirken SystemExit olustu (kod: {se.code})')",
+            "                        exit_code = 1",
+            "                        error_tests += 1",
+            "                except Exception:",
+            "                    print(f'Modul yukleme hatasi ({tf}):')",
+            "                    traceback.print_exc()",
+            "                    exit_code = 1",
+            "                    error_tests += 1",
+            "            if suite.countTestCases() > 0:",
+            "                runner = unittest.TextTestRunner(stream=stdout_buf, verbosity=2)",
+            "                res = runner.run(suite)",
+            "                total_tests += res.testsRun",
+            "                failed_tests += len(res.failures)",
+            "                error_tests += len(res.errors)",
+            "                if not res.wasSuccessful(): exit_code = 1",
+            "            standalone_count = 0",
+            "            for tf in test_files:",
+            "                mod_name = tf[:-3].replace('/', '.')",
+            "                mod = sys.modules.get(mod_name)",
+            "                if not mod: continue",
+            "                for attr_name in dir(mod):",
+            "                    if attr_name.startswith('test_'):",
+            "                        fn = getattr(mod, attr_name)",
+            "                        if callable(fn) and not isinstance(fn, type):",
+            "                            standalone_count += 1",
+            "                            total_tests += 1",
+            "                            try:",
+            "                                fn()",
+            "                                print(f'[BASARILI] {tf}::{attr_name}')",
+            "                            except SystemExit as se:",
+            "                                if se.code not in (0, None):",
+            "                                    failed_tests += 1",
+            "                                    exit_code = 1",
+            "                                    print(f'[BASARISIZ] {tf}::{attr_name} (SystemExit: {se.code})')",
+            "                            except Exception:",
+            "                                failed_tests += 1",
+            "                                exit_code = 1",
+            "                                print(f'[BASARISIZ] {tf}::{attr_name}')",
+            "                                traceback.print_exc()",
+            "            if suite.countTestCases() == 0 and standalone_count == 0 and exit_code == 0:",
+            "                print('HATA: test_*.py icinde calistirilabilir unittest veya test_*() bulunamadi.')",
+            "                exit_code = 1",
+            "finally:",
+            "    builtins.input = _orig_input",
+            "if exit_code == 0 and total_tests > 0:",
+            "    summary_tr = f'Testler başarılı: {total_tests} test çalıştırıldı, tamamı geçti.'",
+            "elif exit_code == 0:",
+            "    summary_tr = 'Kod çalıştırıldı (birim test dosyası yoktu, hata oluşmadı).'",
+            "elif total_tests > 0:",
+            "    summary_tr = f'Testler başarısız: {total_tests} testten {failed_tests} başarısız, {error_tests} çalışma hatası.'",
+            "else:",
+            "    summary_tr = 'Test çalıştırılamadı: Sözdizimi veya içe aktarma hatası oluştu.'",
+            "output_text = (stdout_buf.getvalue() + '\\n' + stderr_buf.getvalue()).strip()",
+            "json.dumps({'exit_code': exit_code, 'summary_tr': summary_tr, 'output': output_text[-8000:]})"
+          ].join("\n");
+
+          const rawJson = await py.runPythonAsync(pythonHarness);
+          const parsed = JSON.parse(rawJson);
+          self.postMessage({
+            id,
+            type: "result",
+            exit_code: parsed.exit_code,
+            summary_tr: parsed.summary_tr,
+            output: parsed.output
+          });
+        } catch (err) {
+          self.postMessage({
+            id,
+            type: "result",
+            exit_code: 1,
+            summary_tr: "Test çalıştırma hatası oluştu.",
+            output: err.message || String(err)
+          });
+        }
+      }
+    };
+  </script>
+
+  <script>
+    // ========= 1. SINIRLAR VE GİZLİLİK YARDIMCILARI =========
+    const LIMITS = {
+      MAX_AI_FILES_PER_TURN: 12,
+      MAX_PROJECT_FILES: 25,
+      MAX_SINGLE_FILE_BYTES: 64 * 1024,
+      MAX_RESPONSE_BYTES: 256 * 1024,
+      MIN_PASSPHRASE_LEN: 12
+    };
+
+    const RuntimeSecrets = { geminiKey: "", openrouterKey: "" };
+
+    function redactSecrets(input) {
+      let text = String(input || "");
+      const secrets = [RuntimeSecrets.geminiKey, RuntimeSecrets.openrouterKey].filter(s => s && s.length >= 6);
+      for (const sec of secrets) {
+        text = text.split(sec).join("[GİZLİ_ANAHTAR]");
+      }
+      text = text.replace(/AIza[0-9A-Za-z_-]{16,}/g, "[GİZLİ_ANAHTAR]");
+      text = text.replace(/sk-or-v1-[0-9A-Za-z]{16,}/g, "[GİZLİ_ANAHTAR]");
+      text = text.replace(/Bearer\s+[A-Za-z0-9._-]{12,}/gi, "Bearer [GİZLİ_ANAHTAR]");
+      return text;
+    }
+
+    function validateProjectName(name) {
+      if (typeof name !== "string" || !/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,38}$/.test(name)) {
+        throw new Error("Proje adı harf veya rakamla başlamalı ve yalnızca harf, rakam, '_' veya '-' içermelidir (maks. 39 karakter).");
+      }
+      return name;
+    }
+
+    function validateRelativePath(rawPath) {
+      if (typeof rawPath !== "string" || rawPath.length === 0 || rawPath.length > 120) {
+        throw new Error("Geçersiz dosya yolu uzunluğu.");
+      }
+      if (/[\x00-\x1f\\:\s]/.test(rawPath) || rawPath.startsWith("/") || rawPath.startsWith("~")) {
+        throw new Error(`Güvensiz veya mutlak dosya yolu reddedildi: ${rawPath}`);
+      }
+      const segments = rawPath.split("/");
+      if (segments.length > 4) {
+        throw new Error(`Klasör derinliği sınırı (maks. 4) aşıldı: ${rawPath}`);
+      }
+      for (const seg of segments) {
+        if (!seg || seg === "." || seg === ".." || seg.startsWith(".") || seg.endsWith(".")) {
+          throw new Error(`'.', '..' veya gizli dosya yolu reddedildi: ${rawPath}`);
+        }
+        if (!/^[a-zA-Z0-9_][a-zA-Z0-9._-]{0,63}$/.test(seg)) {
+          throw new Error(`Dosya adında izin verilmeyen karakter: ${rawPath}`);
+        }
+      }
+      return rawPath;
+    }
+
+    function validateAiFilesPayload(filesObj) {
+      if (!filesObj || typeof filesObj !== "object" || Array.isArray(filesObj)) {
+        throw new Error("Yapay zekâ dosya haritası geçerli bir nesne değil.");
+      }
+      const entries = Object.entries(filesObj);
+      if (entries.length === 0) {
+        throw new Error("Yapay zekâ hiç dosya üretmedi.");
+      }
+      if (entries.length > LIMITS.MAX_AI_FILES_PER_TURN) {
+        throw new Error(`Tek seferde en fazla ${LIMITS.MAX_AI_FILES_PER_TURN} dosya üretilebilir (gelen: ${entries.length}).`);
+      }
+
+      const enc = new TextEncoder();
+      const validated = {};
+      let totalBytes = 0;
+
+      for (const [rawPath, content] of entries) {
+        const cleanPath = validateRelativePath(rawPath);
+        if (typeof content !== "string") {
+          throw new Error(`Dosya içeriği metin olmalıdır: ${cleanPath}`);
+        }
+        const byteLen = enc.encode(content).length;
+        if (byteLen > LIMITS.MAX_SINGLE_FILE_BYTES) {
+          throw new Error(`Dosya boyutu 64 KB sınırını aşıyor: ${cleanPath}`);
+        }
+        totalBytes += byteLen;
+        if (totalBytes > LIMITS.MAX_RESPONSE_BYTES) {
+          throw new Error("Toplam üretilen kod boyutu 256 KB sınırını aşıyor.");
+        }
+        validated[cleanPath] = content;
+      }
+      return validated;
+    }
+
+    // ========= 2. PWA MANİFEST VE İKON KURULUMU =========
+    (function setupPWA() {
+      try {
+        function makePngIcon(size) {
+          const canvas = document.createElement("canvas");
+          canvas.width = size;
+          canvas.height = size;
+          const ctx = canvas.getContext("2d");
+          ctx.fillStyle = "#020617";
+          ctx.fillRect(0, 0, size, size);
+          ctx.fillStyle = "#10b981";
+          const pad = size * 0.14;
+          if (typeof ctx.roundRect === "function") {
+            ctx.beginPath();
+            ctx.roundRect(pad, pad, size - pad * 2, size - pad * 2, size * 0.18);
+            ctx.fill();
+          } else {
+            ctx.fillRect(pad, pad, size - pad * 2, size - pad * 2);
+          }
+          ctx.fillStyle = "#022c22";
+          ctx.font = `bold ${Math.round(size * 0.36)}px monospace`;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText("</>", size / 2, size / 2 + size * 0.02);
+          return canvas.toDataURL("image/png");
+        }
+
+        const icon192 = makePngIcon(192);
+        const icon512 = makePngIcon(512);
+        document.getElementById("pwa-icon").href = icon192;
+        document.getElementById("apple-icon").href = icon192;
+
+        const manifest = {
+          name: "Kişisel AI Yazılım Mühendisi",
+          short_name: "AI Mühendis",
+          start_url: location.href.split("#")[0],
+          scope: "./",
+          display: "standalone",
+          background_color: "#020617",
+          theme_color: "#020617",
+          icons: [
+            { src: icon192, sizes: "192x192", type: "image/png" },
+            { src: icon512, sizes: "512x512", type: "image/png" }
+          ]
+        };
+        const blob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
+        document.getElementById("pwa-manifest").href = URL.createObjectURL(blob);
+      } catch (e) {}
+
+      let deferredPrompt = null;
+      const installBtn = document.getElementById("installPwaBtn");
+      window.addEventListener("beforeinstallprompt", (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        installBtn.classList.remove("hidden");
+      });
+      installBtn.addEventListener("click", async () => {
+        if (!deferredPrompt) return;
+        deferredPrompt.prompt();
+        await deferredPrompt.userChoice;
+        deferredPrompt = null;
+        installBtn.classList.add("hidden");
+      });
+    })();
+
+    // ========= 3. AES-256-GCM ŞİFRELEME VE AYAR DEPOLAMA =========
+    function uint8ToBase64(bytes) {
+      let binary = "";
+      for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
+      return btoa(binary);
+    }
+
+    function base64ToUint8(b64) {
+      const bin = atob(b64);
+      const out = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+      return out;
+    }
+
+    const CryptoVault = {
+      available() {
+        return Boolean(window.isSecureContext && window.crypto && window.crypto.subtle);
+      },
+      async _deriveKey(passphrase, salt) {
+        const enc = new TextEncoder();
+        const keyMat = await crypto.subtle.importKey("raw", enc.encode(passphrase), "PBKDF2", false, ["deriveKey"]);
+        return crypto.subtle.deriveKey(
+          { name: "PBKDF2", salt, iterations: 210000, hash: "SHA-256" },
+          keyMat,
+          { name: "AES-GCM", length: 256 },
+          false,
+          ["encrypt", "decrypt"]
+        );
+      },
+      async encrypt(plaintext, passphrase) {
+        const salt = crypto.getRandomValues(new Uint8Array(16));
+        const iv = crypto.getRandomValues(new Uint8Array(12));
+        const key = await this._deriveKey(passphrase, salt);
+        const ct = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, new TextEncoder().encode(plaintext));
+        return JSON.stringify({
+          v: 2,
+          s: uint8ToBase64(salt),
+          i: uint8ToBase64(iv),
+          c: uint8ToBase64(new Uint8Array(ct))
+        });
+      },
+      async decrypt(payloadJson, passphrase) {
+        const obj = JSON.parse(payloadJson);
+        const key = await this._deriveKey(passphrase, base64ToUint8(obj.s));
+        const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: base64ToUint8(obj.i) }, key, base64ToUint8(obj.c));
+        return new TextDecoder().decode(pt);
+      }
+    };
+
+    const ConfigStore = {
+      get() {
+        return {
+          project: localStorage.getItem("ai_swe_project") || "proje_1",
+          provider: localStorage.getItem("ai_swe_provider") || "gemini",
+          geminiModel: localStorage.getItem("ai_swe_gemini_model") || "gemini-2.5-flash",
+          openrouterModel: localStorage.getItem("ai_swe_or_model") || "openrouter/free",
+          maxRetries: parseInt(localStorage.getItem("ai_swe_retries") || "4", 10),
+          storageMode: CryptoVault.available() ? (localStorage.getItem("ai_swe_storage_mode") || "encrypted") : "ram",
+          geminiKey: RuntimeSecrets.geminiKey,
+          openrouterKey: RuntimeSecrets.openrouterKey
+        };
+      },
+      hasEncryptedVault() {
+        return Boolean(localStorage.getItem("ai_swe_vault"));
+      },
+      setActiveProject(projectName) {
+        const valid = validateProjectName(projectName);
+        localStorage.setItem("ai_swe_project", valid);
+        return valid;
+      },
+      async save(cfg, passphrase) {
+        const validProject = validateProjectName(cfg.project);
+        localStorage.setItem("ai_swe_project", validProject);
+        localStorage.setItem("ai_swe_provider", cfg.provider);
+        localStorage.setItem("ai_swe_gemini_model", cfg.geminiModel);
+        localStorage.setItem("ai_swe_or_model", cfg.openrouterModel);
+        localStorage.setItem("ai_swe_retries", String(cfg.maxRetries));
+
+        if (!CryptoVault.available() && cfg.storageMode === "encrypted") {
+          throw new Error("Güvenli olmayan bağlantıda API anahtarı kalıcı olarak saklanamaz.");
+        }
+
+        RuntimeSecrets.geminiKey = cfg.geminiKey;
+        RuntimeSecrets.openrouterKey = cfg.openrouterKey;
+
+        if (cfg.storageMode === "encrypted") {
+          if (!passphrase || passphrase.length < LIMITS.MIN_PASSPHRASE_LEN) {
+            throw new Error(`Şifreleme parolası en az ${LIMITS.MIN_PASSPHRASE_LEN} karakter olmalıdır.`);
+          }
+          const encPayload = await CryptoVault.encrypt(
+            JSON.stringify({ geminiKey: cfg.geminiKey, openrouterKey: cfg.openrouterKey }),
+            passphrase
+          );
+          localStorage.setItem("ai_swe_storage_mode", "encrypted");
+          localStorage.setItem("ai_swe_vault", encPayload);
+        } else {
+          localStorage.setItem("ai_swe_storage_mode", "ram");
+          localStorage.removeItem("ai_swe_vault");
+        }
+      },
+      async unlockVault(passphrase) {
+        const enc = localStorage.getItem("ai_swe_vault");
+        if (!enc) return false;
+        const plain = await CryptoVault.decrypt(enc, passphrase);
+        const data = JSON.parse(plain);
+        RuntimeSecrets.geminiKey = data.geminiKey || "";
+        RuntimeSecrets.openrouterKey = data.openrouterKey || "";
+        return true;
+      }
+    };
+
+    // ========= 4. PROJE DEPOLAMA VE ZIP İHRACATI =========
+    const WorkspaceStore = {
+      _prefix: "ai_swe_files_",
+      _key(project) { return `${this._prefix}${validateProjectName(project)}`; },
+      listProjects() {
+        const names = new Set([ConfigStore.get().project]);
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (k && k.startsWith(this._prefix)) {
+            names.add(k.slice(this._prefix.length));
+          }
+        }
+        return Array.from(names).sort();
+      },
+      readAll(project) {
+        try {
+          const parsed = JSON.parse(localStorage.getItem(this._key(project)) || "{}");
+          const out = {};
+          for (const [k, v] of Object.entries(parsed)) {
+            try { out[validateRelativePath(k)] = String(v); } catch {}
+          }
+          return out;
+        } catch {
+          return {};
+        }
+      },
+      writeFiles(project, validFiles) {
+        const current = this.readAll(project);
+        const merged = { ...current };
+        for (const [path, content] of Object.entries(validFiles)) {
+          const validPath = validateRelativePath(path);
+          merged[validPath] = String(content);
+        }
+        if (Object.keys(merged).length > LIMITS.MAX_PROJECT_FILES) {
+          throw new Error(`Proje dosya sayısı sınırı (${LIMITS.MAX_PROJECT_FILES}) aşıldı.`);
+        }
+        localStorage.setItem(this._key(project), JSON.stringify(merged));
+        return merged;
+      },
+      deleteProject(project) {
+        localStorage.removeItem(this._key(project));
+      }
+    };
+
+    function createZipBlob(filesMap) {
+      const enc = new TextEncoder();
+      const crcTable = new Uint32Array(256);
+      for (let n = 0; n < 256; n++) {
+        let c = n;
+        for (let k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+        crcTable[n] = c >>> 0;
+      }
+      function crc32(bytes) {
+        let c = 0xffffffff;
+        for (let i = 0; i < bytes.length; i++) c = crcTable[(c ^ bytes[i]) & 0xff] ^ (c >>> 8);
+        return (c ^ 0xffffffff) >>> 0;
+      }
+
+      const localParts = [];
+      const centralParts = [];
+      let offset = 0;
+      let count = 0;
+
+      for (const [name, content] of Object.entries(filesMap)) {
+        const nameBytes = enc.encode(name);
+        const dataBytes = enc.encode(content);
+        const crc = crc32(dataBytes);
+
+        const lh = new Uint8Array(30 + nameBytes.length);
+        const lv = new DataView(lh.buffer);
+        lv.setUint32(0, 0x04034b50, true);
+        lv.setUint16(4, 20, true);
+        lv.setUint16(6, 0x0800, true);
+        lv.setUint16(8, 0, true);
+        lv.setUint16(10, 0, true);
+        lv.setUint16(12, 0x5421, true);
+        lv.setUint32(14, crc, true);
+        lv.setUint32(18, dataBytes.length, true);
+        lv.setUint32(22, dataBytes.length, true);
+        lv.setUint16(26, nameBytes.length, true);
+        lv.setUint16(28, 0, true);
+        lh.set(nameBytes, 30);
+
+        const ch = new Uint8Array(46 + nameBytes.length);
+        const cv = new DataView(ch.buffer);
+        cv.setUint32(0, 0x02014b50, true);
+        cv.setUint16(4, 20, true);
+        cv.setUint16(6, 20, true);
+        cv.setUint16(8, 0x0800, true);
+        cv.setUint16(10, 0, true);
+        cv.setUint16(12, 0, true);
+        cv.setUint16(14, 0x5421, true);
+        cv.setUint32(16, crc, true);
+        cv.setUint32(20, dataBytes.length, true);
+        cv.setUint32(24, dataBytes.length, true);
+        cv.setUint16(28, nameBytes.length, true);
+        cv.setUint16(30, 0, true);
+        cv.setUint16(32, 0, true);
+        cv.setUint16(34, 0, true);
+        cv.setUint16(36, 0, true);
+        cv.setUint32(38, 0, true);
+        cv.setUint32(42, offset, true);
+        ch.set(nameBytes, 46);
+
+        localParts.push(lh, dataBytes);
+        centralParts.push(ch);
+        offset += lh.length + dataBytes.length;
+        count++;
+      }
+
+      const cdSize = centralParts.reduce((s, p) => s + p.length, 0);
+      const eocd = new Uint8Array(22);
+      const ev = new DataView(eocd.buffer);
+      ev.setUint32(0, 0x06054b50, true);
+      ev.setUint16(4, 0, true);
+      ev.setUint16(6, 0, true);
+      ev.setUint16(8, count, true);
+      ev.setUint16(10, count, true);
+      ev.setUint32(12, cdSize, true);
+      ev.setUint32(16, offset, true);
+      ev.setUint16(20, 0, true);
+
+      return new Blob([...localParts, ...centralParts, eocd], { type: "application/zip" });
+    }
+
+    function triggerDownload(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+    }
+
+    // ========= 5. İSTEĞE BAĞLI PYTHON WORKER YÖNETİCİSİ =========
+    class PythonRunner {
+      constructor() {
+        this.worker = null;
+        this.ready = false;
+        this.reqCounter = 0;
+        this.pending = new Map();
+      }
+
+      _ensureWorker() {
+        if (this.worker) return;
+        const code = document.getElementById("pyodide-worker").textContent;
+        const blob = new Blob([code], { type: "application/javascript" });
+        const url = URL.createObjectURL(blob);
+        this.worker = new Worker(url);
+        URL.revokeObjectURL(url);
+        this.ready = false;
+
+        this.worker.onmessage = (e) => {
+          const data = e.data;
+          if (data.type === "status") {
+            updatePythonBadge("busy", data.message);
+          } else if (data.type === "ready") {
+            this.ready = true;
+            updatePythonBadge("ready", "Python 3.14 hazır");
+          } else if (data.type === "init_ok" || data.type === "init_err" || data.type === "result") {
+            const p = this.pending.get(data.id);
+            if (!p) return;
+            this.pending.delete(data.id);
+            if (data.type === "init_err") p.reject(new Error(data.error));
+            else p.resolve(data);
+          }
+        };
+
+        this.worker.onerror = (err) => {
+          updatePythonBadge("err", "Python ortamı hatası");
+          const message = err.message || "Worker hatası oluştu.";
+          for (const [, p] of this.pending) p.reject(new Error(message));
+          this.pending.clear();
+          this.cancelAndReset();
+        };
+      }
+
+      cancelAndReset() {
+        if (this.worker) {
+          this.worker.terminate();
+          this.worker = null;
+        }
+        this.ready = false;
+        for (const [, p] of this.pending) {
+          p.reject(new DOMException("İşlem iptal edildi.", "AbortError"));
+        }
+        this.pending.clear();
+        updatePythonBadge("idle", "Python ortamı bekliyor");
+      }
+
+      ensureInitialized(timeoutMs = 120000) {
+        this._ensureWorker();
+        if (this.ready) return Promise.resolve();
+        const id = ++this.reqCounter;
+        updatePythonBadge("busy", "Python (v314.0.8) başlatılıyor...");
+        return new Promise((resolve, reject) => {
+          const timer = setTimeout(() => {
+            this.pending.delete(id);
+            this.cancelAndReset();
+            reject(new Error("Python ortamı 120 saniye içinde başlatılamadı. İnternet bağlantınızı kontrol edin."));
+          }, timeoutMs);
+          this.pending.set(id, {
+            resolve: () => { clearTimeout(timer); resolve(); },
+            reject: (err) => { clearTimeout(timer); reject(err); }
+          });
+          this.worker.postMessage({ id, type: "init" });
+        });
+      }
+
+      async runTests(files, execTimeoutMs = 30000) {
+        await this.ensureInitialized(120000);
+        const id = ++this.reqCounter;
+        return new Promise((resolve, reject) => {
+          const timer = setTimeout(() => {
+            this.pending.delete(id);
+            this.cancelAndReset();
+            resolve({
+              exit_code: -1,
+              summary_tr: "Zaman aşımı: İşlem 30 saniyede tamamlanamadığı için durduruldu.",
+              output: "Kod 30 saniyelik çalışma sınırını aştı (olası sonsuz döngü veya aşırı yavaş algoritma)."
+            });
+          }, execTimeoutMs);
+          this.pending.set(id, {
+            resolve: (res) => {
+              clearTimeout(timer);
+              resolve({ exit_code: res.exit_code, summary_tr: res.summary_tr, output: res.output });
+            },
+            reject: (err) => { clearTimeout(timer); reject(err); }
+          });
+          this.worker.postMessage({ id, type: "run_tests", files });
+        });
+      }
+    }
+
+    const pythonRunner = new PythonRunner();
+
+    // ========= 6. YAPAY ZEKÂ İSTEMCİSİ =========
+    function extractJsonStrict(text) {
+      let cleaned = String(text || "").trim();
+      const match = cleaned.match(/```(?:json)?\s*(\{[\s\S]*\})\s*```/);
+      if (match) {
+        cleaned = match[1];
+      } else {
+        const start = cleaned.indexOf("{");
+        const end = cleaned.lastIndexOf("}");
+        if (start !== -1 && end !== -1) cleaned = cleaned.slice(start, end + 1);
+      }
+      const parsed = JSON.parse(cleaned);
+      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+        throw new Error("Model yanıtı geçerli bir JSON nesnesi değil.");
+      }
+      return parsed;
+    }
+
+    async function callLLM(systemPrompt, userPrompt, signal) {
+      const cfg = ConfigStore.get();
+
+      if (cfg.provider === "gemini") {
+        if (!cfg.geminiKey) throw new Error("Gemini API anahtarı girilmemiş.");
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(cfg.geminiModel)}:generateContent`;
+        const resp = await fetch(url, {
+          method: "POST",
+          signal,
+          headers: {
+            "Content-Type": "application/json",
+            "x-goog-api-key": cfg.geminiKey
+          },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: systemPrompt }] },
+            contents: [{ role: "user", parts: [{ text: userPrompt }] }],
+            generationConfig: { temperature: 0.2, responseMimeType: "application/json" }
+          })
+        });
+        if (!resp.ok) {
+          const errText = redactSecrets(await resp.text());
+          throw new Error(`Gemini API Hatası (${resp.status}): ${errText.slice(0, 260)}`);
+        }
+        const data = await resp.json();
+        const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!text) throw new Error("Gemini boş yanıt döndürdü.");
+        return extractJsonStrict(text);
+      } else {
+        if (!cfg.openrouterKey) throw new Error("OpenRouter API anahtarı girilmemiş.");
+        const sendOpenRouter = async (useJsonFormat) => {
+          const body = {
+            model: cfg.openrouterModel || "openrouter/free",
+            temperature: 0.2,
+            messages: [
+              { role: "system", content: systemPrompt },
+              { role: "user", content: userPrompt }
+            ]
+          };
+          if (useJsonFormat) body.response_format = { type: "json_object" };
+          return fetch("https://openrouter.ai/api/v1/chat/completions", {
+            method: "POST",
+            signal,
+            headers: {
+              "Authorization": `Bearer ${cfg.openrouterKey}`,
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify(body)
+          });
+        };
+
+        let resp = await sendOpenRouter(true);
+        if (resp.status === 400) resp = await sendOpenRouter(false);
+        if (!resp.ok) {
+          const errText = redactSecrets(await resp.text());
+          throw new Error(`OpenRouter API Hatası (${resp.status}): ${errText.slice(0, 260)}`);
+        }
+        const data = await resp.json();
+        const text = data?.choices?.[0]?.message?.content;
+        if (!text) throw new Error("OpenRouter boş yanıt döndürdü.");
+        return extractJsonStrict(text);
+      }
+    }
+
+    // ========= 7. KULLANICI ONAY MODALLARI (SEÇİCİ GÖNDERİM & ÜZERİNE YAZMA) =========
+    let activeModalCancel = null;
+
+    function askContextFilesSelection(existingFiles, userPrompt) {
+      const names = Object.keys(existingFiles);
+      if (names.length === 0) return Promise.resolve({});
+
+      const promptLower = userPrompt.toLowerCase();
+      const listEl = document.getElementById("contextFileList");
+      listEl.innerHTML = "";
+      const checkboxes = [];
+
+      for (const fname of names) {
+        const stem = fname.replace(/\.[^.]+$/, "").toLowerCase();
+        const preChecked = promptLower.includes(fname.toLowerCase()) || (stem.length >= 3 && promptLower.includes(stem));
+
+        const row = document.createElement("label");
+        row.className = "check-item";
+        const cb = document.createElement("input");
+        cb.type = "checkbox";
+        cb.checked = preChecked;
+        cb.value = fname;
+        const span = document.createElement("span");
+        span.textContent = `${fname} (${existingFiles[fname].split("\n").length} satır)`;
+        row.appendChild(cb);
+        row.appendChild(span);
+        listEl.appendChild(row);
+        checkboxes.push(cb);
+      }
+
+      const modal = document.getElementById("contextModal");
+      modal.classList.remove("hidden");
+
+      return new Promise((resolve, reject) => {
+        const cleanup = () => {
+          modal.classList.add("hidden");
+          document.getElementById("contextConfirmBtn").onclick = null;
+          document.getElementById("contextCancelBtn").onclick = null;
+          activeModalCancel = null;
+        };
+        activeModalCancel = () => {
+          cleanup();
+          reject(new DOMException("İşlem iptal edildi.", "AbortError"));
+        };
+        document.getElementById("contextCancelBtn").onclick = activeModalCancel;
+        document.getElementById("contextConfirmBtn").onclick = () => {
+          const selected = {};
+          for (const cb of checkboxes) {
+            if (cb.checked) selected[cb.value] = existingFiles[cb.value];
+          }
+          cleanup();
+          resolve(selected);
+        };
+      });
+    }
+
+    function askOverwriteConfirmation(conflicts, existingFiles, incomingFiles) {
+      if (conflicts.length === 0) return Promise.resolve(true);
+
+      const listEl = document.getElementById("overwriteFileList");
+      listEl.innerHTML = "";
+      for (const fname of conflicts) {
+        const oldLines = existingFiles[fname].split("\n").length;
+        const newLines = incomingFiles[fname].split("\n").length;
+        const det = document.createElement("details");
+        const sum = document.createElement("summary");
+        sum.textContent = `${fname} (${oldLines} satır -> ${newLines} satır)`;
+        const pre = document.createElement("pre");
+        pre.style.margin = "0";
+        pre.style.border = "none";
+        pre.style.borderTop = "1px solid #1e293b";
+        pre.textContent = incomingFiles[fname];
+        det.appendChild(sum);
+        det.appendChild(pre);
+        listEl.appendChild(det);
+      }
+
+      const modal = document.getElementById("overwriteModal");
+      modal.classList.remove("hidden");
+
+      return new Promise((resolve, reject) => {
+        const cleanup = () => {
+          modal.classList.add("hidden");
+          document.getElementById("overwriteConfirmBtn").onclick = null;
+          document.getElementById("overwriteCancelBtn").onclick = null;
+          activeModalCancel = null;
+        };
+        activeModalCancel = () => {
+          cleanup();
+          reject(new DOMException("Dosya üzerine yazma kullanıcı tarafından reddedildi.", "AbortError"));
+        };
+        document.getElementById("overwriteCancelBtn").onclick = activeModalCancel;
+        document.getElementById("overwriteConfirmBtn").onclick = () => {
+          cleanup();
+          resolve(true);
+        };
+      });
+    }
+
+    async function applyAiFilesWithConsent(projectName, rawFilesObj) {
+      const validFiles = validateAiFilesPayload(rawFilesObj);
+      const existing = WorkspaceStore.readAll(projectName);
+
+      const conflicts = Object.keys(validFiles).filter(
+        f => Object.prototype.hasOwnProperty.call(existing, f) && existing[f] !== validFiles[f]
+      );
+
+      if (conflicts.length > 0) {
+        await askOverwriteConfirmation(conflicts, existing, validFiles);
+      }
+      return WorkspaceStore.writeFiles(projectName, validFiles);
+    }
+
+    // ========= 8. TÜRKÇE YAZILIM MÜHENDİSİ DÖNGÜSÜ =========
+    const ARCHITECT_PROMPT = `Sen kıdemli, güvenlik odaklı kişisel bir Yapay Zekâ Yazılım Mühendisisin.
+Kullanıcı seninle Türkçe konuşur. Görevin:
+1. İsteği analiz edip algoritma ve modüler yazılım mimarisini tasarlamak.
+2. Temiz, sınır durumlarını (edge-cases) kapsayan Python 3 kodu yazmak.
+3. Mutlaka standart kütüphanedeki \`unittest\` modülünü kullanan kapsamlı test dosyası (\`test_main.py\`) yazmak.
+4. SADECE Python standart kütüphanesini kullan (üçüncü parti pip paketi, \`pytest\` ve \`input()\` kullanma).
+5. Dosya adlarında '..', '.', mutlak yol ('/') veya gizli dosya kullanma.
+6. Yalnızca bu görev için yeni oluşturulan veya güncellenmesi gereken dosyaları döndür.
+
+Yanıtını SADECE geçerli JSON formatında ver:
+{
+  "architecture_summary": "Algoritma ve dosya tasarımının Türkçe özeti",
+  "files": {
+    "main.py": "...",
+    "test_main.py": "..."
+  }
+}`;
+
+    const DEBUGGER_PROMPT = `Sen kıdemli bir Python Hata Ayıklama Uzmanısın.
+Kodlar tarayıcı içindeki Python 3.14 ortamında çalıştırıldı ve başarısız oldu.
+Hata çıktısını analiz et, kök nedeni Türkçe açıkla ve sadece düzeltilmesi gereken dosyaları döndür.
+Sadece Python standart kütüphanesi (\`unittest\`) kullan; \`pytest\` veya \`input()\` kullanma.
+
+Yanıtını SADECE geçerli JSON formatında ver:
+{
+  "diagnosis": "Hatanın kök nedeni ve yapılan düzeltme (Türkçe)",
+  "files": {
+    "dosya_adi.py": "düzeltilmiş tam kod"
+  }
+}`;
+
+    let currentAbort = null;
+
+    async function runEngineerLoop(userPrompt) {
+      const cfg = ConfigStore.get();
+      currentAbort = new AbortController();
+      const signal = currentAbort.signal;
+
+      try {
+        const allExisting = WorkspaceStore.readAll(cfg.project);
+        const selectedContext = await askContextFilesSelection(allExisting, userPrompt);
+
+        addCard("Durum", "İstek yapay zekâya iletiliyor, algoritma ve testler tasarlanıyor...", "info");
+
+        let fullPrompt = `Kullanıcı İsteği:\n${userPrompt}`;
+        if (Object.keys(selectedContext).length > 0) {
+          fullPrompt += `\n\nGörev İçin Seçilen Mevcut Dosyalar:\n${JSON.stringify(selectedContext)}`;
+        } else if (Object.keys(allExisting).length > 0) {
+          fullPrompt += `\n\nProjede mevcut olan diğer dosya adları (içerikleri gizli tutuldu): ${Object.keys(allExisting).join(", ")}`;
+        }
+
+        const plan = await callLLM(ARCHITECT_PROMPT, fullPrompt, signal);
+        const validPlanFiles = validateAiFilesPayload(plan.files);
+        let projectFiles = await applyAiFilesWithConsent(cfg.project, validPlanFiles);
+
+        // Bu görev kapsamında odaklanılacak dosyalar (gereksiz diğer proje dosyalarını hata ayıklamada göndermemek için)
+        const taskScopedNames = new Set([...Object.keys(selectedContext), ...Object.keys(validPlanFiles)]);
+
+        const badges = document.createElement("div");
+        for (const fname of Object.keys(validPlanFiles)) {
+          const b = document.createElement("span");
+          b.className = "badge";
+          b.textContent = fname;
+          badges.appendChild(b);
+        }
+        const planBody = document.createElement("div");
+        const pDesc = document.createElement("p");
+        pDesc.style.margin = "0 0 8px 0";
+        pDesc.textContent = plan.architecture_summary || "";
+        planBody.appendChild(pDesc);
+        planBody.appendChild(badges);
+        addCardElement("Mimari & Algoritma Tasarımı", planBody);
+
+        for (let attempt = 1; attempt <= cfg.maxRetries + 1; attempt++) {
+          if (signal.aborted) throw new DOMException("İşlem durduruldu.", "AbortError");
+
+          addCard("Test Aşaması", `Python testleri çalıştırılıyor (Deneme ${attempt})...`, "info");
+
+          // Test çalıştırması için yalnızca görevle ilgili dosyaları geçir
+          const testScopeFiles = {};
+          for (const name of taskScopedNames) {
+            if (Object.prototype.hasOwnProperty.call(projectFiles, name)) {
+              testScopeFiles[name] = projectFiles[name];
+            }
+          }
+
+          const testRes = await pythonRunner.runTests(testScopeFiles, 30000);
+          const ok = testRes.exit_code === 0;
+
+          const bodyWrap = document.createElement("div");
+          const sumP = document.createElement("div");
+          sumP.style.fontWeight = "600";
+          sumP.style.color = ok ? "#6ee7b7" : "#fcd34d";
+          sumP.textContent = testRes.summary_tr || (ok ? "Testler geçti." : "Testlerde hata var.");
+          const pre = document.createElement("pre");
+          pre.textContent = testRes.output || "(çıktı yok)";
+          bodyWrap.appendChild(sumP);
+          bodyWrap.appendChild(pre);
+          addCardElement(`Test Sonucu (Deneme ${attempt})`, bodyWrap, ok ? "ok" : "warn");
+
+          if (ok) {
+            addFinalFilesCard("Tüm testler başarıyla geçti!", testScopeFiles);
+            return;
+          }
+
+          if (attempt > cfg.maxRetries) {
+            addCard("Düzeltme Sınırına Ulaşıldı", `Maksimum deneme sayısına (${cfg.maxRetries}) ulaşıldı. Projeler menüsünden dosyaları inceleyebilirsiniz.`, "err");
+            return;
+          }
+
+          addCard("Hata Analizi", `Hata tespit edildi. Kök neden analiz ediliyor (${attempt}/${cfg.maxRetries})...`, "debug");
+          const debugPrompt = `Orijinal İstek:\n${userPrompt}\n\nGörev Dosyaları:\n${JSON.stringify(testScopeFiles)}\n\nTest Özeti: ${testRes.summary_tr}\nTest Çıktısı (Exit Code ${testRes.exit_code}):\n${testRes.output}`;
+          const fix = await callLLM(DEBUGGER_PROMPT, debugPrompt, signal);
+          const validFixFiles = validateAiFilesPayload(fix.files);
+
+          projectFiles = await applyAiFilesWithConsent(cfg.project, validFixFiles);
+          for (const k of Object.keys(validFixFiles)) taskScopedNames.add(k);
+
+          addCard(`Düzeltme Uygulandı #${attempt}`, fix.diagnosis || "Kod güncellendi.", "debug");
+        }
+      } catch (err) {
+        if (err.name === "AbortError") {
+          addCard("Durduruldu", redactSecrets(err.message || "İşlem durduruldu."));
+        } else {
+          addCard("Hata", redactSecrets(err.message || String(err)), "err");
+        }
+      } finally {
+        currentAbort = null;
+        setRunningUI(false);
+      }
+    }
+
+    // ========= 9. ARAYÜZ YARDIMCILARI VE OLAYLAR =========
+    const timeline = document.getElementById("timeline");
+    const taskForm = document.getElementById("taskForm");
+    const promptInput = document.getElementById("promptInput");
+    const sendBtn = document.getElementById("sendBtn");
+    const stopBtn = document.getElementById("stopBtn");
+    let pythonStateMsg = "Python ortamı bekliyor";
+
+    function updatePythonBadge(state, msg) {
+      pythonStateMsg = msg;
+      const dot = document.getElementById("sandboxDot");
+      dot.className = "dot " + (state === "ready" ? "ready" : state === "err" ? "err" : state === "busy" ? "busy" : "");
+      refreshHeaderLabels();
+    }
+
+    function refreshHeaderLabels() {
+      const cfg = ConfigStore.get();
+      document.getElementById("statusSubtitle").textContent = `${pythonStateMsg} • Proje: ${cfg.project}`;
+      document.getElementById("providerBadge").textContent =
+        cfg.provider === "gemini" ? `Sağlayıcı: Gemini (${cfg.geminiModel})` : `Sağlayıcı: OpenRouter (${cfg.openrouterModel})`;
+    }
+
+    function addCardElement(title, bodyEl, variant = "") {
+      const card = document.createElement("div");
+      card.className = `card ${variant}`.trim();
+      const titleEl = document.createElement("div");
+      titleEl.className = "card-title";
+      titleEl.textContent = title;
+      card.appendChild(titleEl);
+      card.appendChild(bodyEl);
+      timeline.appendChild(card);
+      card.scrollIntoView({ behavior: "smooth", block: "end" });
+    }
+
+    function addCard(title, text, variant = "") {
+      const p = document.createElement("div");
+      p.textContent = redactSecrets(text);
+      addCardElement(title, p, variant);
+    }
+
+    function buildFileDetailsEl(fname, content) {
+      const details = document.createElement("details");
+      const summary = document.createElement("summary");
+
+      const nameSpan = document.createElement("span");
+      nameSpan.textContent = fname;
+
+      const btnGroup = document.createElement("span");
+      btnGroup.className = "file-actions";
+
+      const copyBtn = document.createElement("button");
+      copyBtn.type = "button";
+      copyBtn.className = "btn";
+      copyBtn.style.padding = "3px 8px";
+      copyBtn.style.fontSize = "11px";
+      copyBtn.textContent = "Kopyala";
+      copyBtn.addEventListener("click", async (e) => {
+        e.stopPropagation();
+        try {
+          await navigator.clipboard.writeText(content);
+          copyBtn.textContent = "Kopyalandı";
+          setTimeout(() => (copyBtn.textContent = "Kopyala"), 1200);
+        } catch {}
+      });
+
+      const dlBtn = document.createElement("button");
+      dlBtn.type = "button";
+      dlBtn.className = "btn";
+      dlBtn.style.padding = "3px 8px";
+      dlBtn.style.fontSize = "11px";
+      dlBtn.textContent = "İndir";
+      dlBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const safeDlName = fname.split("/").pop() || "dosya.py";
+        triggerDownload(new Blob([content], { type: "text/plain;charset=utf-8" }), safeDlName);
+      });
+
+      btnGroup.appendChild(copyBtn);
+      btnGroup.appendChild(dlBtn);
+      summary.appendChild(nameSpan);
+      summary.appendChild(btnGroup);
+
+      const pre = document.createElement("pre");
+      pre.style.border = "none";
+      pre.style.borderTop = "1px solid #1e293b";
+      pre.style.borderRadius = "0 0 10px 10px";
+      pre.style.margin = "0";
+      pre.textContent = content;
+
+      details.appendChild(summary);
+      details.appendChild(pre);
+      return details;
+    }
+
+    function addFinalFilesCard(msg, files) {
+      const wrap = document.createElement("div");
+      const p = document.createElement("div");
+      p.style.color = "#6ee7b7";
+      p.style.fontWeight = "600";
+      p.textContent = msg;
+      wrap.appendChild(p);
+      for (const [fname, content] of Object.entries(files)) {
+        wrap.appendChild(buildFileDetailsEl(fname, content));
+      }
+      addCardElement("Görev Tamamlandı", wrap, "ok");
+    }
+
+    function setRunningUI(running) {
+      sendBtn.classList.toggle("hidden", running);
+      stopBtn.classList.toggle("hidden", !running);
+      promptInput.disabled = running;
+    }
+
+    function toggleProviderFields() {
+      const p = document.getElementById("providerSelect").value;
+      document.getElementById("geminiFields").classList.toggle("hidden", p !== "gemini");
+      document.getElementById("openrouterFields").classList.toggle("hidden", p !== "openrouter");
+    }
+
+    function togglePassphraseField() {
+      const mode = document.getElementById("storageModeSelect").value;
+      const canEncrypt = CryptoVault.available();
+      document.getElementById("passphraseField").classList.toggle("hidden", mode !== "encrypted" || !canEncrypt);
+    }
+
+    function openSettings() {
+      const cfg = ConfigStore.get();
+      const canEncrypt = CryptoVault.available();
+      document.getElementById("insecureWarn").classList.toggle("hidden", canEncrypt);
+
+      const storageSelect = document.getElementById("storageModeSelect");
+      storageSelect.options[0].disabled = !canEncrypt;
+      storageSelect.value = canEncrypt ? cfg.storageMode : "ram";
+
+      document.getElementById("projectInput").value = cfg.project;
+      document.getElementById("providerSelect").value = cfg.provider;
+      document.getElementById("geminiKeyInput").value = cfg.geminiKey;
+      document.getElementById("geminiModelInput").value = cfg.geminiModel;
+      document.getElementById("openrouterKeyInput").value = cfg.openrouterKey;
+      document.getElementById("openrouterModelInput").value = cfg.openrouterModel;
+      document.getElementById("maxRetriesInput").value = cfg.maxRetries;
+      document.getElementById("passphraseInput").value = "";
+
+      toggleProviderFields();
+      togglePassphraseField();
+      document.getElementById("settingsModal").classList.remove("hidden");
+    }
+
+    function renderFilesModal() {
+      const cfg = ConfigStore.get();
+      const projSelect = document.getElementById("projectSelect");
+      projSelect.innerHTML = "";
+      for (const name of WorkspaceStore.listProjects()) {
+        const opt = document.createElement("option");
+        opt.value = name;
+        opt.textContent = name;
+        if (name === cfg.project) opt.selected = true;
+        projSelect.appendChild(opt);
+      }
+
+      document.getElementById("filesModalTitle").textContent = `Projeler (${cfg.project})`;
+      const files = WorkspaceStore.readAll(cfg.project);
+      const list = document.getElementById("filesList");
+      list.innerHTML = "";
+      const entries = Object.entries(files);
+      if (entries.length === 0) {
+        const empty = document.createElement("p");
+        empty.style.color = "var(--muted)";
+        empty.style.textAlign = "center";
+        empty.style.padding = "20px 0";
+        empty.textContent = "Bu projede henüz dosya yok.";
+        list.appendChild(empty);
+      } else {
+        for (const [fname, content] of entries) {
+          list.appendChild(buildFileDetailsEl(fname, content));
+        }
+      }
+    }
+
+    // Event Bağlantıları
+    document.getElementById("settingsBtn").addEventListener("click", openSettings);
+    document.getElementById("closeSettingsBtn").addEventListener("click", () => document.getElementById("settingsModal").classList.add("hidden"));
+    document.getElementById("providerSelect").addEventListener("change", toggleProviderFields);
+    document.getElementById("storageModeSelect").addEventListener("change", togglePassphraseField);
+
+    document.getElementById("saveSettingsBtn").addEventListener("click", async () => {
+      try {
+        await ConfigStore.save({
+          project: document.getElementById("projectInput").value.trim(),
+          provider: document.getElementById("providerSelect").value,
+          geminiKey: document.getElementById("geminiKeyInput").value.trim(),
+          geminiModel: document.getElementById("geminiModelInput").value.trim() || "gemini-2.5-flash",
+          openrouterKey: document.getElementById("openrouterKeyInput").value.trim(),
+          openrouterModel: document.getElementById("openrouterModelInput").value.trim() || "openrouter/free",
+          maxRetries: Math.min(8, Math.max(1, parseInt(document.getElementById("maxRetriesInput").value || "4", 10))),
+          storageMode: document.getElementById("storageModeSelect").value
+        }, document.getElementById("passphraseInput").value);
+        refreshHeaderLabels();
+        document.getElementById("settingsModal").classList.add("hidden");
+      } catch (err) {
+        alert(redactSecrets(err.message));
+      }
+    });
+
+    document.getElementById("wipeAllBtn").addEventListener("click", () => {
+      if (!confirm("Onayınızla tüm API anahtarları ve tüm kayıtlı projeler tarayıcıdan silinecek. Devam edilsin mi?")) return;
+      localStorage.clear();
+      sessionStorage.clear();
+      RuntimeSecrets.geminiKey = "";
+      RuntimeSecrets.openrouterKey = "";
+      location.reload();
+    });
+
+    document.getElementById("filesBtn").addEventListener("click", () => {
+      renderFilesModal();
+      document.getElementById("filesModal").classList.remove("hidden");
+    });
+    document.getElementById("closeFilesBtn").addEventListener("click", () => document.getElementById("filesModal").classList.add("hidden"));
+
+    document.getElementById("projectSelect").addEventListener("change", (e) => {
+      try {
+        ConfigStore.setActiveProject(e.target.value);
+        refreshHeaderLabels();
+        renderFilesModal();
+      } catch (err) {
+        alert(err.message);
+      }
+    });
+
+    document.getElementById("newProjectBtn").addEventListener("click", () => {
+      const name = prompt("Yeni proje adı girin (ör. fatura_hesaplama):");
+      if (!name) return;
+      try {
+        ConfigStore.setActiveProject(name.trim());
+        refreshHeaderLabels();
+        renderFilesModal();
+      } catch (err) {
+        alert(err.message);
+      }
+    });
+
+    document.getElementById("resetProjectBtn").addEventListener("click", () => {
+      const proj = ConfigStore.get().project;
+      if (!confirm(`"${proj}" projesindeki tüm dosyalar kalıcı olarak silinsin mi?`)) return;
+      WorkspaceStore.deleteProject(proj);
+      renderFilesModal();
+    });
+
+    document.getElementById("downloadZipBtn").addEventListener("click", () => {
+      const cfg = ConfigStore.get();
+      const files = WorkspaceStore.readAll(cfg.project);
+      if (Object.keys(files).length === 0) return alert("İndirilecek dosya yok.");
+      triggerDownload(createZipBlob(files), `${cfg.project}.zip`);
+    });
+
+    document.getElementById("clearBtn").addEventListener("click", () => {
+      timeline.innerHTML = "";
+    });
+
+    stopBtn.addEventListener("click", () => {
+      if (currentAbort) currentAbort.abort();
+      if (activeModalCancel) activeModalCancel();
+      pythonRunner.cancelAndReset();
+    });
+
+    document.getElementById("unlockSubmitBtn").addEventListener("click", async () => {
+      const pass = document.getElementById("unlockPassInput").value;
+      const errBox = document.getElementById("unlockError");
+      try {
+        await ConfigStore.unlockVault(pass);
+        errBox.classList.add("hidden");
+        document.getElementById("unlockModal").classList.add("hidden");
+      } catch {
+        errBox.classList.remove("hidden");
+      }
+    });
+
+    document.getElementById("unlockResetBtn").addEventListener("click", () => {
+      if (!confirm("Şifreli API anahtarı silinsin mi?")) return;
+      localStorage.removeItem("ai_swe_vault");
+      document.getElementById("unlockModal").classList.add("hidden");
+      openSettings();
+    });
+
+    taskForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const prompt = promptInput.value.trim();
+      if (!prompt) return;
+
+      const cfg = ConfigStore.get();
+      const missingKey = (cfg.provider === "gemini" && !cfg.geminiKey) || (cfg.provider === "openrouter" && !cfg.openrouterKey);
+      if (missingKey) {
+        if (ConfigStore.hasEncryptedVault() && CryptoVault.available()) {
+          document.getElementById("unlockModal").classList.remove("hidden");
+        } else {
+          openSettings();
+        }
+        return;
+      }
+
+      addCard("Senin Komutun", prompt, "user");
+      promptInput.value = "";
+      setRunningUI(true);
+      await runEngineerLoop(prompt);
+    });
+
+    // Başlangıç (Pyodide burada indirilmez; ilk testte başlar)
+    refreshHeaderLabels();
+    if (ConfigStore.hasEncryptedVault() && CryptoVault.available()) {
+      document.getElementById("unlockModal").classList.remove("hidden");
+    }
+  </script>
+</body>
+</html>
